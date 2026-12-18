@@ -159,4 +159,3 @@ gradlew.bat build
   `announcement.enabled` está ativo no config dele; este mod não os altera nem os substitui.
 - **Posição/aparência:** a linha fica no Info Display do Xaero; posição exata (abaixo/acima do
   minimapa), alinhamento, cores e visibilidade seguem as configurações de Info Displays do Xaero.
-- **Sem testes automatizados:** esta versão não inclui testes.
