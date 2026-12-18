@@ -1,0 +1,94 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.24'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+}
+
+repositories {
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+configurations {
+    xaeroMinimap
+}
+
+def xaeroLibJar = layout.buildDirectory.file("xaerolib/xaerolib-forge-1.20.1-${xaerolib_version}.jar")
+
+// O xaerolib 1.7.3 para 1.20.1 não é publicado separadamente; ele vem embutido no JAR do Xaero's Minimap.
+// Extraímos uma cópia apenas para o classpath de compilação (nunca vai para o JAR final).
+tasks.register('extractXaeroLib') {
+    inputs.files(configurations.xaeroMinimap)
+    outputs.file(xaeroLibJar)
+    doLast {
+        def minimap = configurations.xaeroMinimap.singleFile
+        def out = xaeroLibJar.get().asFile
+        out.parentFile.mkdirs()
+        new java.util.zip.ZipFile(minimap).withCloseable { zip ->
+            def entry = zip.getEntry("META-INF/jarjar/xaerolib-forge-1.20.1-${xaerolib_version}.jar")
+            if (entry == null) {
+                throw new GradleException("xaerolib-forge-1.20.1-${xaerolib_version}.jar não encontrado dentro de ${minimap.name}")
+            }
+            out.withOutputStream { os ->
+                zip.getInputStream(entry).withCloseable { is -> os << is }
+            }
+        }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    // Dependências APENAS de compilação: não são embutidas, sombreadas nem redistribuídas.
+    compileOnly "maven.modrinth:dungeon-difficulty:${dungeon_difficulty_version}"
+    compileOnly "maven.modrinth:xaeros-minimap:${xaerominimap_version}"
+    compileOnly files(xaeroLibJar) { builtBy 'extractXaeroLib' }
+
+    xaeroMinimap("maven.modrinth:xaeros-minimap:${xaerominimap_version}") {
+        transitive = false
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn 'extractXaeroLib'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+tasks.named('jar', Jar) {
+    manifest {
+        attributes([
+            'Specification-Title'    : mod_id,
+            'Specification-Vendor'   : mod_authors,
+            'Specification-Version'  : '1',
+            'Implementation-Title'   : project.name,
+            'Implementation-Version' : project.jar.archiveVersion,
+            'Implementation-Vendor'  : mod_authors
+        ])
+    }
+    finalizedBy 'reobfJar'
+}
