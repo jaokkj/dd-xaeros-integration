@@ -1,4 +1,4 @@
-# Dungeon Difficulty Minimap HUD (`ddminimaphud`)
+# Dungeon Difficulty Minimap HUD
 
 Mod de integração para **Minecraft 1.20.1 / Forge 47.x / Java 17** que mostra, junto ao minimapa do
 Xaero, uma linha curta com o **tipo** e o **nível base** da dificuldade efetiva da área atual — por
