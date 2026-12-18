@@ -29,7 +29,7 @@ e o resultado é sincronizado ao cliente por um pacote próprio somente quando m
 
 ## Instalação
 
-1. Use o JAR gerado em `build/libs/ddminimaphud-1.0.0.jar` (não é necessário instalar fontes nem
+1. Use o JAR gerado em `build/libs/dd-xaeros-integration-1.0.0.jar` (não é necessário instalar fontes nem
    dependências de compilação).
 2. Coloque o JAR na pasta `mods` da instância/clientes:
    - **Servidor dedicado:** instale o JAR e o Dungeon Difficulty 3.8.0+1.20.1. O Xaero não é
@@ -124,7 +124,7 @@ Requisitos: JDK 17 e acesso à internet (Maven do Forge/Minecraft e Maven do Mod
 gradlew.bat build
 ```
 
-- O JAR final é gerado em `build/libs/ddminimaphud-1.0.0.jar`.
+- O JAR final é gerado em `build/libs/dd-xaeros-integration-1.0.0.jar`.
 - O Gradle wrapper está incluído (`gradlew`, `gradlew.bat`, `gradle/wrapper`).
 - O Dungeon Difficulty (`3.8.0+1.20.1-forge`) e o Xaero's Minimap (`forge-1.20.1-26.6.0`) são
   baixados do Maven do Modrinth (`https://api.modrinth.com/maven`) apenas como `compileOnly`.
