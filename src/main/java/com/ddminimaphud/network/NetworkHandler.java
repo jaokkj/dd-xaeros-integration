@@ -15,7 +15,8 @@ import java.util.Optional;
  * Canal de rede próprio do mod (S → C). Pequeno pacote com o estado de dificuldade atual.
  */
 public final class NetworkHandler {
-    private static final String PROTOCOL_VERSION = "1";
+    /** v2: inclui biomeId no snapshot (1.1.0). */
+    private static final String PROTOCOL_VERSION = "2";
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(DdMinimapHudMod.MODID, "main"),

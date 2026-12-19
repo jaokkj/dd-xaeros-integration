@@ -15,7 +15,8 @@ public record DifficultySyncPacket(DifficultySnapshot snapshot) {
                 buf.readVarInt(),
                 buf.readUtf(DifficultySnapshot.MAX_SCOPE),
                 buf.readUtf(DifficultySnapshot.MAX_ZONE_ID),
-                buf.readUtf(DifficultySnapshot.MAX_DIMENSION_ID)
+                buf.readUtf(DifficultySnapshot.MAX_DIMENSION_ID),
+                buf.readUtf(DifficultySnapshot.MAX_BIOME_ID)
         ));
     }
 
@@ -27,5 +28,6 @@ public record DifficultySyncPacket(DifficultySnapshot snapshot) {
         buf.writeUtf(snapshot.scope(), DifficultySnapshot.MAX_SCOPE);
         buf.writeUtf(snapshot.zoneId(), DifficultySnapshot.MAX_ZONE_ID);
         buf.writeUtf(snapshot.dimensionId(), DifficultySnapshot.MAX_DIMENSION_ID);
+        buf.writeUtf(snapshot.biomeId(), DifficultySnapshot.MAX_BIOME_ID);
     }
 }

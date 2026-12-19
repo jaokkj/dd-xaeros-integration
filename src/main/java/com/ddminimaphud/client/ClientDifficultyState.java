@@ -7,6 +7,15 @@ import net.minecraft.network.chat.Component;
 /**
  * Estado de dificuldade no cliente. A linha já formatada fica em cache para que o callback de
  * renderização do Xaero apenas a leia (sem consultar o servidor nem recalcular por frame).
+ *
+ * <p>Formato da única linha do Info Display ({@code ddminimaphud_difficulty}):</p>
+ * <ul>
+ *   <li>escopo {@code BIOME}: {@code <nome localizado do bioma> — <Nível/Level> <nível>}
+ *       (ex.: {@code Planície — Nível 4});</li>
+ *   <li>escopo {@code STRUCTURE}: {@code <tipo de dificuldade do DD> — <Nível/Level> <nível>}
+ *       (ex.: {@code Dungeon — Nível 4});</li>
+ *   <li>dimensão/outros: mantém o rótulo do tipo de dificuldade do DD.</li>
+ * </ul>
  */
 public final class ClientDifficultyState {
     private static volatile DifficultySnapshot snapshot = null;
@@ -34,8 +43,13 @@ public final class ClientDifficultyState {
     }
 
     private static Component buildLine(DifficultySnapshot s) {
-        Component typeLabel = resolveTypeLabel(s.translationKey(), s.typeName());
-        return Component.translatable("gui.ddminimaphud.difficulty", typeLabel, Integer.toString(s.level()));
+        Component primary;
+        if ("BIOME".equals(s.scope()) && !s.biomeId().isEmpty()) {
+            primary = resolveBiomeLabel(s.biomeId());
+        } else {
+            primary = resolveTypeLabel(s.translationKey(), s.typeName());
+        }
+        return Component.translatable("gui.ddminimaphud.difficulty", primary, Integer.toString(s.level()));
     }
 
     /**
@@ -48,6 +62,20 @@ public final class ClientDifficultyState {
             return Component.translatable(translationKey);
         }
         return Component.literal(humanize(typeName));
+    }
+
+    /**
+     * Traduz o bioma com os dados de idioma do Minecraft: chave
+     * {@code biome.<namespace>.<path>} (ex.: {@code biome.minecraft.plains} → "Planície"/"Plains").
+     * Se a chave não existir (ex.: bioma de mod sem tradução), usa um nome legível derivado apenas
+     * do path do identificador, nunca o identificador cru {@code namespace:path}.
+     */
+    private static Component resolveBiomeLabel(String biomeId) {
+        String translationKey = "biome." + biomeId.replace(':', '.');
+        if (I18n.exists(translationKey)) {
+            return Component.translatable(translationKey);
+        }
+        return Component.literal(humanizeBiomePath(biomeId));
     }
 
     static String humanize(String raw) {
@@ -69,5 +97,31 @@ public final class ClientDifficultyState {
             }
         }
         return result.toString();
+    }
+
+    static String humanizeBiomePath(String biomeId) {
+        if (biomeId == null || biomeId.isBlank()) {
+            return "?";
+        }
+        String path = biomeId;
+        int colon = path.indexOf(':');
+        if (colon >= 0 && colon + 1 < path.length()) {
+            path = path.substring(colon + 1);
+        }
+        String[] words = path.replace('_', ' ').replace('-', ' ').replace('/', ' ').trim().split("\\s+");
+        StringBuilder result = new StringBuilder();
+        for (String word : words) {
+            if (word.isEmpty()) {
+                continue;
+            }
+            if (result.length() > 0) {
+                result.append(' ');
+            }
+            result.append(Character.toUpperCase(word.charAt(0)));
+            if (word.length() > 1) {
+                result.append(word.substring(1));
+            }
+        }
+        return result.length() == 0 ? "?" : result.toString();
     }
 }
